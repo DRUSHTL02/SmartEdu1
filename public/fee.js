@@ -66,27 +66,47 @@ document.addEventListener("DOMContentLoaded", function(){
     let confirmBtn = document.getElementById("confirmBtn");
 
     if(confirmBtn){
-        confirmBtn.onclick = function(){
-            let user = JSON.parse(localStorage.getItem("smarteduUser"));
-            if(!user){
-                window.location.href="login.html";
-                return;
-            }
-            let enrollKey = "enrollments_" + user.email;
-            let enrollments = JSON.parse(localStorage.getItem(enrollKey)) || [];
-            let newEnrollment = {
-                class: localStorage.getItem("selectedClass"),
-                board: localStorage.getItem("selectedBoard"),
-                subjects: JSON.parse(localStorage.getItem("selectedSubjects")),
-                type: localStorage.getItem("selectedType"),
-                fee: localStorage.getItem("totalFee")
-            };
-            enrollments.push(newEnrollment);
-            localStorage.setItem(enrollKey, JSON.stringify(enrollments));
-            localStorage.setItem("showSuccessToast", "true");
+        confirmBtn.onclick = async function(){
+    let user = JSON.parse(localStorage.getItem("smarteduUser"));
 
-            window.location.href = "dashboard.html";
-        };
+    if(!user){
+        window.location.href = "login.html";
+        return;
+    }
+
+    let newEnrollment = {
+        student_id: user.id,
+        classNum: Number(localStorage.getItem("selectedClass")),
+        board: localStorage.getItem("selectedBoard"),
+        subjects: JSON.parse(localStorage.getItem("selectedSubjects")) || [],
+        type: localStorage.getItem("selectedType"),
+        fee: Number(localStorage.getItem("totalFee"))
+    };
+
+    try {
+        const response = await fetch("http://localhost:3000/api/enrollments", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(newEnrollment)
+        });
+
+        const result = await response.json();
+
+        if(!response.ok){
+            alert(result.message || "Enrollment failed.");
+            return;
+        }
+
+        localStorage.setItem("showSuccessToast", "true");
+        window.location.href = "dashboard.html";
+
+    } catch(error) {
+        console.error("Enrollment error:", error);
+        alert("Unable to connect to the server. Please try again.");
+    }
+};
     }
 
 });

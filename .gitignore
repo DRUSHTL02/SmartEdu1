@@ -22,3 +22,8 @@ Thumbs.db
 .vscode/
 *.swp
 *.swo
+# Environment variables
+backend/.env
+
+# Dependencies
+node_modules/

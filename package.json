@@ -1,25 +1,23 @@
 {
-  "name": "smartedu-platform",
+  "name": "smartedu",
   "version": "1.0.0",
-  "description": "SmartEdu - Unified Tutoring Platform for Classes 1st to 12th",
-  "main": "server.js",
+  "description": "",
+  "main": "index.js",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node --watch server.js"
+    "test": "echo \"Error: no test specified\" && exit 1"
   },
-  "keywords": [
-    "education",
-    "express",
-    "mysql",
-    "node"
-  ],
-  "author": "SmartEdu Team",
+  "keywords": [],
+  "author": "",
   "license": "ISC",
+  "type": "commonjs",
   "dependencies": {
-    "bcryptjs": "^2.4.3",
-    "dotenv": "^16.4.7",
-    "express": "^4.21.2",
-    "express-session": "^1.18.1",
-    "mysql2": "^3.12.0"
+    "bcrypt": "^6.0.0",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "mysql2": "^3.26.1"
+  },
+  "allowScripts": {
+    "bcrypt@6.0.0": true
   }
 }

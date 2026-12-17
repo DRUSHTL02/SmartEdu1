@@ -1,4 +1,4 @@
-document.addEventListener("DOMContentLoaded", function(){
+document.addEventListener("DOMContentLoaded", async function(){
     let toast = document.getElementById("successToast");
     if(localStorage.getItem("showSuccessToast") === "true"){
         toast.classList.add("show");
@@ -13,6 +13,31 @@ document.addEventListener("DOMContentLoaded", function(){
         return;
     }
     let user = session.user ? session.user : session;
+
+if (user.id) {
+    try {
+        const response = await fetch(
+            `http://localhost:3000/api/students/${user.id}`
+        );
+
+        if (response.ok) {
+            const dbUser = await response.json();
+
+            localStorage.setItem("smarteduUser", JSON.stringify({
+                ...dbUser,
+                loginTime: session.loginTime
+            }));
+
+            user = dbUser;
+        } else {
+            alert("Unable to load student profile.");
+        }
+
+    } catch (error) {
+        console.error("Profile loading error:", error);
+    }
+}
+
     if(session.loginTime){
         let oneHour = 60 * 60 * 1000;
         if(Date.now() - session.loginTime > oneHour){
@@ -36,32 +61,61 @@ document.addEventListener("DOMContentLoaded", function(){
         studentCard.style.display="none";
         tutorCard.style.display="none";
     }
-    let enrollKey = "enrollments_" + user.email;
-    let enrollments = JSON.parse(localStorage.getItem(enrollKey)) || [];
-    let countEl = document.getElementById("activeCount");
-    if(countEl){
-        countEl.innerText = enrollments.length;
+    
+let enrollments = [];
+
+try {
+    const response = await fetch(
+        `http://localhost:3000/api/enrollments/${user.id}`
+    );
+
+    if (!response.ok) {
+        throw new Error("Unable to fetch enrollments");
     }
-    let container = document.getElementById("enrollmentContainer");
-    let emptyState = document.getElementById("emptyState");
-    if(container){
-        let oldCards = container.querySelectorAll(".enroll-card");
-        oldCards.forEach(c => c.remove());
-    if(enrollments.length === 0){
+
+    enrollments = await response.json();
+
+    enrollments = enrollments.map(function(e) {
+        return {
+            ...e,
+            subjects: typeof e.subjects === "string"
+                ? JSON.parse(e.subjects)
+                : e.subjects
+        };
+    });
+
+} catch (error) {
+    console.error("Enrollment loading error:", error);
+}
+
+let countEl = document.getElementById("activeCount");
+
+if (countEl) {
+    countEl.innerText = enrollments.length;
+}
+
+let container = document.getElementById("enrollmentContainer");
+let emptyState = document.getElementById("emptyState");
+
+if (container) {
+    let oldCards = container.querySelectorAll(".enroll-card");
+    oldCards.forEach(c => c.remove());
+
+    if (enrollments.length === 0) {
         container.style.display = "block";
         emptyState.style.display = "block";
-    }else{
+    } else {
         container.style.display = "grid";
         emptyState.style.display = "none";
-        enrollments.forEach(function(e){
 
+        enrollments.forEach(function(e) {
             let card = document.createElement("div");
             card.className = "enroll-card";
 
             card.innerHTML = `
                 <div class="enroll-top">
                     <span class="type-badge">${e.type}</span>
-                    <span class="fee">\u20B9${Number(e.fee).toLocaleString("en-IN")}</span>
+                    <span class="fee">₹${Number(e.fee).toLocaleString("en-IN")}</span>
                 </div>
 
                 <h3>${e.class}th Standard</h3>
@@ -75,6 +129,7 @@ document.addEventListener("DOMContentLoaded", function(){
         });
     }
 }
+
         let enrollBtn = document.querySelector(".enroll-btn");
         if(enrollBtn){
             enrollBtn.onclick = function(){
